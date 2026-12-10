@@ -7,7 +7,7 @@ It describes the final application first, then the steps to get there, then the 
 ## Contents
 
 1. [Ground rules](#1-ground-rules)
-2. [Final application: `03app_xmastree`](#2-final-application-03app_xmastree)
+2. [Final application: `03app_razzle_dazzle_led_bedazzle`](#2-final-application-03app_razzle_dazzle_led_bedazzle)
    1. [Architecture](#21-architecture)
    2. [Execution model and timing](#22-execution-model-and-timing)
    3. [UWB ping-pong](#23-uwb-ping-pong)
@@ -35,14 +35,14 @@ It describes the final application first, then the steps to get there, then the 
     00std_neopixel/
     01bsp_neopixel/
     02drv_uwb_pingpong_cir/
-    03app_xmastree/
+    03app_razzle_dazzle_led_bedazzle/
   tools/          host-side Python (GIF renderer, motion-level plotter)
   ```
   Projects are numbered by category: `00std_` is a standalone single file, `01bsp_` uses `common/bsp`, `02drv_` adds `common/drv`, `03app_` is a full application.
 - **Floating point is fine.** The FPU makes single-precision `float` cheap. Avoid `double`: it's done in software.
 - **One image for both nodes, no roles.** Both boards run the same hex file, and nothing in it identifies a particular board: no device-ID table, no build-time role. The radio protocol is symmetric (see [§2.3](#23-uwb-ping-pong)).
 
-## 2. Final application: `03app_xmastree`
+## 2. Final application: `03app_razzle_dazzle_led_bedazzle`
 
 ### 2.1 Architecture
 
@@ -62,7 +62,7 @@ Each node runs the same code and does three things: exchange UWB frames with the
  └──────────────────────────────┘
 ```
 
-Modules of the application (each a `.c`/`.h` pair in `projects/03app_xmastree/`, unless it is generic enough to move to `common/`):
+Modules of the application (each a `.c`/`.h` pair in `projects/03app_razzle_dazzle_led_bedazzle/`, unless it is generic enough to move to `common/`):
 
 | Module | Role |
 |---|---|
@@ -112,7 +112,7 @@ Constraints on the timings: `T_SILENCE_MIN` must be well above `T_REPLY` plus th
 
 | Byte | Field | Value |
 |---|---|---|
-| 0 | `type` | `0x01` = XMAS frame (anything else is ignored) |
+| 0 | `type` | `0x01` = data frame (anything else is ignored) |
 | 1 | `seq` | Received `seq` + 1 for a reply; random for a frame sent after silence |
 | 2 | `level` | Sender's current motion level × 255. Informational only: each node animates from its own level (see [§5](#5-open-items)) |
 | 3–6 | `src` | Low 32 bits of the sender's FICR device ID. Used only to ignore our own reflections and for logging, never to pick a behavior |
@@ -275,7 +275,7 @@ A host script, `tools/plot_motion.py`, reads the serial port and plots `m`, `m_s
 
 ### 2.9 Configuration constants
 
-All tunables live in one header, `projects/03app_xmastree/config.h`, so on-site tuning touches a single file.
+All tunables live in one header, `projects/03app_razzle_dazzle_led_bedazzle/config.h`, so on-site tuning touches a single file.
 
 | Constant | Default | Meaning |
 |---|---|---|
@@ -333,9 +333,9 @@ Each step is a project of its own, kept in the repo after it's done: they're the
   - From the recordings, choose phase-based or magnitude-only energy, then set `M_THRESHOLD`, `M_GAIN` and `ALPHA_BASELINE`.
 - **Done when:** in the recordings, `level` stays at 0 in the empty hall (no false trigger longer than one frame), reaches ≥ 0.5 within 300 ms of someone walking past at 2 m, and decays to 0 within 2 s after they've gone.
 
-### Step 4: `03app_xmastree`
+### Step 4: `03app_razzle_dazzle_led_bedazzle`
 
-- **Do:** integrate everything as in [§2](#2-final-application-03app_xmastree): the symmetric protocol, the animation engine, the two envelopes, `config.h`. Measure the CPU budget of [§2.2](#22-execution-model-and-timing) by toggling a spare GPIO around each task.
+- **Do:** integrate everything as in [§2](#2-final-application-03app_razzle_dazzle_led_bedazzle): the symmetric protocol, the animation engine, the two envelopes, `config.h`. Measure the CPU budget of [§2.2](#22-execution-model-and-timing) by toggling a spare GPIO around each task.
 - **Check:**
   - Side by side with the GIF renderer, the idle, active and calm-down behaviors look the same.
   - Unplugging one node: the other keeps breathing in amber and recovers within 1 s when the first comes back.
@@ -353,7 +353,7 @@ Each step is a project of its own, kept in the repo after it's done: they're the
 | `00std_neopixel` | Standalone single-file test: drives 50 LEDs with a static pattern, then a moving dot. Validates the pin and timing on the scope. |
 | `01bsp_neopixel` | Same, using the reusable `common/bsp/neopixel.{c,h}` driver: `neopixel_init(pin, n)`, `neopixel_set(i, r, g, b)`, `neopixel_show()`. |
 | `02drv_uwb_pingpong_cir` | Two-node UWB ping-pong with CIR readout and motion-level computation. Streams the motion level over UART for tuning. |
-| `03app_xmastree` | The full application: ping-pong, motion detection and the animations, at 50 fps. One image for both boards. |
+| `03app_razzle_dazzle_led_bedazzle` | The full application: ping-pong, motion detection and the animations, at 50 fps. One image for both boards. |
 
 In short:
 - **LEDs.** The PWM peripheral with EasyDMA generates the WS2812B bit stream (800 kHz) from a buffer in RAM, so the CPU stays free for the radio and the math.
@@ -376,8 +376,8 @@ This writes `razzle_dazzle_led_bedazzle.gif` next to the script. To write it els
 The README tells users to download the hex file from the repository's GitHub Releases page and flash it onto both boards with SEGGER tools. To make a release:
 
 1. Bump `FW_VERSION` in `config.h` (it's printed in the UART boot line, [§2.8](#28-debug-output)), commit, and tag the commit `vMAJOR.MINOR.PATCH`.
-2. In SES, build `03app_xmastree` in the `Release` configuration from a clean checkout of the tag.
-3. Rename the output hex file to `xmastree.hex`. It must be a complete image: it is flashed after a full chip erase, so it can't rely on anything else being in flash.
+2. In SES, build `03app_razzle_dazzle_led_bedazzle` in the `Release` configuration from a clean checkout of the tag.
+3. Rename the output hex file to `razzle_dazzle_led_bedazzle.hex`. It must be a complete image: it is flashed after a full chip erase, so it can't rely on anything else being in flash.
 4. Flash it onto a pair of boards with exactly the steps in the README, and check that the boards boot, show the version on the UART, and exchange frames.
 5. Create the GitHub release from the tag, attach the hex file, and list the changes in the release notes.
 

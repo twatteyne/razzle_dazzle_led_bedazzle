@@ -1,6 +1,6 @@
 # Razzle Dazzle LED Bedazzle
 
-A Christmas tree that notices you. Two Qorvo DWM3001CDK boards hidden under the tree exchange UWB frames. When someone walks through the hall, the radio channel between the boards changes, and the LED strings on the tree react: sparkles race up the tree and the warm amber glow turns gold. No phone, no button, no camera.
+A holiday tree that notices you. Two Qorvo DWM3001CDK boards hidden under the tree exchange UWB frames. When someone walks through the hall, the radio channel between the boards changes, and the LED strings on the tree react: sparkles race up the tree and the warm amber glow turns gold. No phone, no button, no camera.
 
 ![Animation of the tree reacting to a person walking by](razzle_dazzle_led_bedazzle.gif)
 
@@ -18,7 +18,7 @@ A Christmas tree that notices you. Two Qorvo DWM3001CDK boards hidden under the 
 
 ## User experience
 
-- **Nobody around.** The tree breathes slowly in a single warm amber, one breath every 4–6 seconds. It's calm, and it looks like ordinary Christmas lights.
+- **Nobody around.** The tree breathes slowly in a single warm amber, one breath every 4–6 seconds. It's calm, and it looks like ordinary holiday lights.
 - **Someone walks by.** Within a fraction of a second, the side of the tree nearest the person brightens. The color shifts from amber towards gold and white, and gold sparkles start at the bottom of the tree and race to the top. The more movement, the faster and the more sparkles.
 - **Someone stops and waves.** The tree keeps reacting as long as there is movement, so waving at it works.
 - **Everyone leaves.** The tree doesn't switch off abruptly. The remaining sparkles fade out from the top down, and after about a minute with no motion the tree is back to its amber breathing.
@@ -188,7 +188,7 @@ To find them: pin 1 is the square pad, at the end of J10 nearest the buttons, on
 7. **Power-up test.** Connect only the 5 V supply: (+) to J10 pin 4 and (−) to J10 pin 6, with no USB cable. LED D20 on the board blinks: the board is powered and its J-Link has no computer to talk to. That's expected.
 ## Installing the firmware
 
-Each release on this repository's **Releases** page comes with one firmware file, `xmastree.hex`. Flash the same file onto both boards: they find each other on their own, and it doesn't matter which board drives which string.
+Each release on this repository's **Releases** page comes with one firmware file, `razzle_dazzle_led_bedazzle.hex`. Flash the same file onto both boards: they find each other on their own, and it doesn't matter which board drives which string.
 
 ### What you need
 
@@ -198,14 +198,14 @@ Each release on this repository's **Releases** page comes with one firmware file
 
 ### Flashing a board
 
-1. Download `xmastree.hex` from the latest release.
+1. Download `razzle_dazzle_led_bedazzle.hex` from the latest release.
 2. Plug the micro-USB cable into the board's **J-Link** USB port, labeled J9 on the board (not the nRF52833 USB port, J20), and into your computer. Nothing else needs to be connected while flashing.
 3. Start **J-Flash Lite** (installed with the J-Link pack).
 4. Set:
    - **Device:** `nRF52833_xxAA`
    - **Interface:** SWD
    - **Speed:** 4000 kHz
-5. Click **OK**. Under **Data File**, choose `xmastree.hex`.
+5. Click **OK**. Under **Data File**, choose `razzle_dazzle_led_bedazzle.hex`.
 6. Click **Erase Chip**, then **Program Device**. Programming takes a few seconds, and the log at the bottom of the window reports success.
 7. Unplug the board and repeat with the second board.
 
@@ -220,7 +220,7 @@ Create a file `flash.jlink` next to the hex file:
 r
 h
 erase
-loadfile xmastree.hex
+loadfile razzle_dazzle_led_bedazzle.hex
 r
 g
 q
