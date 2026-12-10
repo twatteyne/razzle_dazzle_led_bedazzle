@@ -87,7 +87,8 @@ Each node is identical. The two nodes share nothing but the UWB link.
 
 One node in detail. The board is powered from the LED supply through its J10 header (see [Preparing the boards](#preparing-the-boards)); its USB port is needed only to flash it.
 
-```n ┌────────────────────┐            ┌──────────────────┐
+```
+ ┌────────────────────┐            ┌──────────────────┐
  │  DWM3001CDK        │ 3.3 V data │  SN74AHCT125N    │   5 V data
  │  J10 pin 5  (data) ├───────────►│ 2 (1A)   (1Y) 3  ├────[330 Ω]────┬──────► String DIN   (green)
  │                    │            │                  │               │
@@ -103,7 +104,8 @@ One node in detail. The board is powered from the LED supply through its J10 hea
                         │                         │                     │
  5 V ───────────────────┴─────────────────────────┴─────────────────────┴────► String 5 V   (red)
  (5 V supply +)
-```n
+```
+
 Unused buffers 2–4 of the 74AHCT125: inputs (pins 5, 9, 12) to GND, enables (pins 4, 10, 13) to 5 V. The table in [Connections](#connections) has every pin.
 
 How it works:
